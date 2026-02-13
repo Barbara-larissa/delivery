@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#973cbf">
+    <meta name="description"
+        content="Burguer do Bom - Os melhores lanches e hot dogs com entrega rápida em sua região.">
+
+    <title>Burguer do Bom | O Sabor que vai até você</title>
+
+    <!-- 1. Melhora a conexão com servidores externos -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+
+    <!-- 2. Preload da imagem principal (O SEGREDO DO MOBILE 90+) -->
+    <!-- Substitua o caminho abaixo pela sua imagem de fundo/banner principal -->
+    <link rel="preload" as="image" href="./img/webp/combo22.webp" fetchpriority="high">
+
+    <!-- 3. Fontes com display=swap (Resolve erro de 'texto invisível') -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&amp;display=swap"
+        rel="stylesheet">
+
+    <!-- 4. CSS do FontAwesome carregado de forma assíncrona para não travar o celular -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+        crossorigin="anonymous" referrerpolicy="no-referrer" media="print" onload="this.media='all'">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Fundo escuro para quando o carrinho/menu abrir -->
+    <div id="overlay" onclick="fecharTudo()"></div>
+    <!-- Header / Navbar -->
+    <header>
+        <nav id="navbar">
+            <div id="nav_logo">
+                <i class="fa-solid fa-burger"></i>
+                <span>FOOD</span>
+            </div>
+            <!-- Menu Desktop -->
+            <ul id="nav_list">
+                <li class="nav-item"><a href="index.html">Início</a></li>
+                <li class="nav-item"><a href="#menu">Cardápio</a></li>
+                <li class="nav-item"><a href="#avaliacoes">Avaliações</a></li>
+            </ul>
+            <!-- Ações (Sempre visíveis no Mobile) -->
+            <div class="nav-actions">
+                <a href="#menu" class="btn-default" id="peca-aqui-fixo">Peça Aqui</a>
+                <!-- BOTÃO DO CARRINHO -->
+                <button id="cart-btn" type="button">
+                    <i class="fa-solid fa-cart-shopping"></i> <!-- Verifique se está exatamente assim -->
+                    <span id="cart-count">0</span>
+                </button>
+                <button id="mobile_btn">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </nav>
+        <!-- Menu Mobile -->
+        <div id="mobile-menu">
+            <ul id="mobile_nav_list">
+                <li><a href="index.html">Início</a></li>
+                <li><a href="#menu">Cardápio</a></li>
+                <li><a href="#avaliiacao">Avaliações</a></li>
+            </ul>
+        </div>
+    </header>
+    <main id="content">
+        <section id="home">
+            <div class="shape"></div>
+            <div id="cta">
+                <h1 class="title">O sabor que vai até <span>você</span></h1>
+                <p class="description">Lorem Ipsum é simplesmente um texto fictício da indústria.</p>
+                <div id="cta_buttons">
+                    <a href="#menu" class="btn-default">
+                        <i class="fa-solid fa-utensils"></i> Ver Cardápio
+                    </a>
+                    <a href="tel:+5543996848542" class="btn-default">
+                        <i class="fa-solid fa-phone"></i> (43) 99684-8542
+                    </a>
+                </div>
+                <div class="social-midia-buttons">
+                    <a href="#"><i class="fa-brands fa-whatsapp"></i></a>
+                    <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#"><i class="fa-brands fa-facebook"></i></a>
+                </div>
+            </div>
+            <!--- IMAGEM BANNER -->
+            <div class="banner-container">
+                <div id="banner">
+                    <img src="./img/webp/combo2.webp" alt="Combo" width="450" height="450" loading="lazy">
+                </div>
+            </div>
+        </section>
+        <section id="menu">
+            <h2 class="section-title">Cardápio</h2>
+            <h3 class="section-subtitle">Nossos lanches especiais 🍔</h3>
+            <div class="categories-container">
+                <!-- Verifique se o ID é btn-bebidas -->
+                <button class="category-btn" id="btn-bebidas" type="button">
+                    🥤 Escolher Bebida
+                </button>
+                <!-- Verifique se o ID é bebidas-opcoes -->
+                <div id="bebidas-opcoes" class="bebidas-opcoes">
+                    <h3 style="color:#333; margin-bottom:10px;">Escolha sua bebida</h3>
+                    <!-- IMPORTANTE: Cada botão deve ter data-nome e data-preco -->
+                    <button class="bebida-item btn-cart" data-nome="Coca-Cola" data-preco="6.00" type="button">
+                        <span>Coca-Cola</span> <span>R$ 6,00</span>
+                    </button>
+                    <button class="bebida-item btn-cart" data-nome="Pepsi" data-preco="6.00" type="button">
+                        <span>Pepsi</span> <span>R$ 6,00</span>
+                    </button>
+                    <button class="bebida-item btn-cart" data-nome="Suco Natural" data-preco="8.00" type="button">
+                        <span>Suco Natural</span> <span>R$ 8,00</span>
+                    </button>
+                    <button id="btn-fechar-bebidas" type="button">Fechar</button>
+                </div>
+            </div>
+            <!-- Navegação dos Hambúrgueres  -->
+            <div class="menu-navigation">
+                <button id="prev-btn"><i class="fa-solid fa-chevron-left"></i></button>
+                <button id="next-btn"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+            <!-- Container do Cardápio -->
+            <div class="dishes-container" id="dishes-container">
+                <!-- Item 1 -->
+                <div class="dish-item">
+                    <div class="dish-heart"><i class="fa-solid fa-heart"></i></div>
+                    <img src="./img/webp/OIP.webp" alt="Lanche" width="280" height="180" loading="lazy">
+                    <h3>X-Burguer EGG</h3>
+                    <p>Lorem ipsum dolor sit amet consectetur adipiscing elit.</p>
+                    <div class="dish-stars">⭐ ⭐ ⭐ ⭐ ⭐ <span>(500+)</span></div>
+                    <div class="dish-footer">
+                        <span class="dish-price">R$ 23,00</span>
+                        <button class="btn-cart" data-nome="X-Buguer EGG" data-preco="23">
+                            <i class="fa-solid fa-basket-shopping"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- Item 2 -->
+                <div class="dish-item">
+                    <div class="dish-heart"><i class="fa-solid fa-heart"></i></div>
+                    <img src="./img/webp/duplo.webp" alt="Lanche" width="280" height="180" loading="lazy">
+                    <h3>Burger Dublo</h3>
+                    <p>Lorem ipsum dolor sit amet consectetur adipiscing elit.</p>
+                    <div class="dish-stars">⭐ ⭐ ⭐ ⭐ ⭐ <span>(500+)</span></div>
+                    <div class="dish-footer">
+                        <span class="dish-price">R$ 25,00</span>
+                        <button class="btn-cart" data-nome="X-Burguer Dublo" data-preco="25">
+                            <i class="fa-solid fa-basket-shopping"></i>
+                        </button>
+
+                    </div>
+
+
+                </div>
+                <!-- Item 3 -->
+                <div class="dish-item">
+                    <div class="dish-heart"><i class="fa-solid fa-heart"></i></div>
+                    <img src="./img/webp/x-bacon.webp" alt="Lanche" width="280" height="180" loading="lazy">
+                    <h3>Buguer Bacon</h3>
+                    <p>Lorem ipsum dolor sit amet consectetur adipiscing elit.</p>
+                    <div class="dish-stars">⭐ ⭐ ⭐ ⭐ ⭐ <span>(500+)</span></div>
+                    <div class="dish-footer">
+                        <span class="dish-price">R$ 22,00</span>
+                        <button class="btn-cart" data-nome="Burguer Bacon" data-preco="22">
+                            <i class="fa-solid fa-basket-shopping"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="dish-item">
+                    <div class="dish-heart"><i class="fa-solid fa-heart"></i></div>
+                    <img src="./img/webp/xburguer (1).webp" alt="Lanche" width="280" height="180" loading="lazy">
+                    <h3>X-Buguer Salada</h3>
+                    <p>Lorem ipsum dolor sit amet consectetur adipiscing elit.</p>
+                    <div class="dish-stars">⭐ ⭐ ⭐ ⭐ ⭐ <span>(500+)</span></div>
+                    <div class="dish-footer">
+                        <span class="dish-price">R$ 22,00</span>
+                        <button class="btn-cart" data-nome="X-Buguer Salada" data-preco="22">
+                            <i class="fa-solid fa-basket-shopping"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="dish-item">
+                    <div class="dish-heart"><i class="fa-solid fa-heart"></i></div>
+                    <img src="./img/webp/calabresa.webp" alt="Lanche" width="280" height="180" loading="lazy">
+                    <h3>Buguer calabresa</h3>
+                    <p>Lorem ipsum dolor sit amet consectetur adipiscing elit.</p>
+                    <div class="dish-stars">⭐ ⭐ ⭐ ⭐ ⭐ <span>(500+)</span></div>
+                    <div class="dish-footer">
+                        <span class="dish-price">R$ 23,00</span>
+                        <button class="btn-cart" data-nome="Burguer Calabresa" data-preco="23">
+                            <i class="fa-solid fa-basket-shopping"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="dish-item">
+                    <div class="dish-heart"><i class="fa-solid fa-heart"></i></div>
+                    <img src="./img/webp/xTudo.webp" alt="Lanche" width="280" height="180" loading="lazy">
+                    <h3>X-Tudo</h3>
+                    <p>Lorem ipsum dolor sit amet consectetur adipiscing elit.</p>
+                    <div class="dish-stars">⭐ ⭐ ⭐ ⭐ ⭐ <span>(500+)</span></div>
+                    <div class="dish-footer">
+                        <span class="dish-price">R$ 22,00</span>
+                        <button class="btn-cart" data-nome="X-Tudo" data-preco="22">
+                            <i class="fa-solid fa-basket-shopping"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="dish-item">
+                    <div class="dish-heart"><i class="fa-solid fa-heart"></i></div>
+                    <img src="./img/webp/xTudo.webp" alt="Lanche" width="280" height="180" loading="lazy">
+                    <h3>X-Tudo</h3>
+                    <p>Lorem ipsum dolor sit amet consectetur adipiscing elit.</p>
+                    <div class="dish-stars">⭐ ⭐ ⭐ ⭐ ⭐ <span>(500+)</span></div>
+                    <div class="dish-footer">
+                        <span class="dish-price">R$ 22,00</span>
+                        <button class="btn-cart" data-nome="X-Tudo" data-preco="22">
+                            <i class="fa-solid fa-basket-shopping"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- Título da nova categoria -->
+            <h3 class="section-subtitle">Nossos Hot Dogs Especiais 🌭</h3>
+            <!-- Botões de Navegação exclusivos para Hot Dog -->
+            <div class="menu-navigation">
+                <button id="prev-btn-dog"><i class="fa-solid fa-chevron-left"></i></button>
+                <button id="next-btn-dog"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+            <!-- Container de Hot Dogs (ID diferente: dishes-container-dog) -->
+            <!-- Container de Hot Dogs -->
+            <div class="dishes-container" id="dishes-container-dog">
+
+                <!-- Hot Dog 1 -->
+                <div class="dish-item">
+                    <div class="dish-heart"><i class="fa-solid fa-heart"></i></div>
+                    <img src="./img/dog-webp/dog-FB.webp" alt="Hot Dog Frango Bacon" width="280" height="180"
+                        loading="lazy">
+
+                    <h3>Dog Frango Bacon</h3>
+
+                    <div class="dish-stars">
+                        ⭐ ⭐ ⭐ ⭐ ⭐ <span>(80+)</span>
+                    </div>
+
+                    <div class="dish-footer">
+                        <span class="dish-price">R$ 18,00</span>
+                        <button class="btn-cart" data-nome="Dog Frango Bacon" data-preco="18" type="button">
+                            <i class="fa-solid fa-basket-shopping"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hot Dog 2 -->
+                <div class="dish-item">
+                    <div class="dish-heart"><i class="fa-solid fa-heart"></i></div>
+                    <img src="./img/dog-webp/dog-s.webp" alt="Hot Dog Simples" width="280" height="180" loading="lazy">
+
+                    <h3>Dog Simples</h3>
+
+                    <div class="dish-stars">
+                        ⭐ ⭐ ⭐ ⭐ ⭐ <span>(80+)</span>
+                    </div>
+
+                    <div class="dish-footer">
+                        <span class="dish-price">R$ 12,00</span>
+                        <button class="btn-cart" data-nome="Dog Simples" data-preco="12" type="button">
+                            <i class="fa-solid fa-basket-shopping"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hot Dog 3 -->
+                <div class="dish-item">
+                    <div class="dish-heart"><i class="fa-solid fa-heart"></i></div>
+                    <img src="./img/dog-webp/dog-ca.webp" alt="Hot Dog Calabresa" width="280" height="180"
+                        loading="lazy">
+
+                    <h3>Dog Calabresa</h3>
+
+                    <div class="dish-stars">
+                        ⭐ ⭐ ⭐ ⭐ ⭐ <span>(80+)</span>
+                    </div>
+
+                    <div class="dish-footer">
+                        <span class="dish-price">R$ 15,00</span>
+                        <button class="btn-cart" data-nome="Dog Calabresa" data-preco="15" type="button">
+                            <i class="fa-solid fa-basket-shopping"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <section id="avaliacoes">
+                <div class="avaliacao-container">
+
+                    <div class="avaliacao-img">
+                        <img src="./img/webp/cheff.webp" alt="Chef">
+                    </div>
+
+                    <div class="avaliacao-content">
+                        <h2 class="section-title">Avaliações</h2>
+                        <h3 class="section-subtitle">O que nossos clientes dizem</h3>
+
+                        <div class="avaliacao-cards">
+                            <!-- Estes 4 aparecem sempre -->
+                            <div class="avaliacao-card">
+                                <strong>Marcos Silva</strong>
+                                <p>“Lanche simplesmente maravilhoso! Bem recheado, carne suculenta e pão macio. Com
+                                    certeza vou pedir novamente.”</p>
+                            </div>
+
+                            <div class="avaliacao-card">
+                                <strong>Ana Paula</strong>
+                                <p>“Chegou rapidinho e quentinho. O sabor é incrível, dá pra sentir que é feito com
+                                    ingredientes de qualidade.”</p>
+                            </div>
+
+                            <div class="avaliacao-card">
+                                <strong>Beatriz Silva</strong>
+                                <p>“Pedi pela primeira vez e virei cliente fiel. Qualidade acima da média!”</p>
+                            </div>
+
+                            <div class="avaliacao-card">
+                                <strong>Mario Andrade</strong>
+                                <p>“Vale cada centavo. Lanche grande, gostoso e feito com muito capricho.”</p>
+                            </div>
+
+                            <!-- A partir do quinto, use a classe hidden -->
+                            <div class="avaliacao-card hidden">
+                                <strong>Diogo Silva</strong>
+                                <p>“Simplesmente maravilhoso! Um lanche desses deixa qualquer dia melhor.”</p>
+                            </div>
+
+                            <div class="avaliacao-card hidden">
+                                <strong>Diego Martins</strong>
+                                <p>“Entrega rápida e lanche top. Veio do jeito que pedi e estava delicioso.”</p>
+                            </div>
+                        </div>
+
+                        <!-- Botoes -->
+                        <div class="container-btn-center">
+                            <button id="btn-mais-avaliacoes" class="btn-avaliacoes btn-default">
+                                Ver mais avaliações
+                            </button>
+
+                            <button id="btn-fechar-avaliacoes" class="btn-avaliacoes btn-default hidden">
+                                Fechar avaliações
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+    </main>
+    <footer class="footer">
+        <!-- Conteúdo do footer -->
+        <div class="footer-content">
+            <span>© 2025 Bárbara Larissa</span>
+            <div class="social-midia-buttons">
+                <a href="#"><i class="fa-brands fa-whatsapp"></i></a>
+                <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#"><i class="fa-brands fa-facebook"></i></a>
+            </div>
+        </div>
+    </footer>
+    <div id="pix-modal">
+        <div class="pix-box">
+            <h3>Pagamento via Pix</h3>
+            <img id="pix-qrcode" src="">
+            <p>
+                <strong>Chave Pix:</strong><br>
+                <span id="pix-chave">43996818242</span>
+            </p>
+            <p>
+                <strong>Valor:</strong><br>
+                <span id="pix-valor">R$ 0,00</span>
+            </p>
+            <button id="pix-ok">Já paguei</button>
+        </div>
+    </div>
+    <!--CARRINHO-->
+    <div id="cart-dropdown">
+        <h3>🛒 Seu carrinho</h3>
+        <ul id="cart-items"></ul>
+        <button id="finalizar-compra">Finalizar pedido</button>
+    </div>
+    <script src="java/carrinho.js" defer></script>
+    <script src="java/script.js" defer></script>
+    <script src="java/rolagem.js" defer></script>
+</body>
+
+</html>
