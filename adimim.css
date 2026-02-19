@@ -1,0 +1,109 @@
+/* adimim.css - Visual Dashboard Profissional */
+
+body {
+    background: #0f0f0f; /* Fundo escuro profundo */
+    font-family: 'Poppins', sans-serif;
+    color: #efefef;
+    margin: 0;
+    padding: 30px;
+}
+
+h1 {
+    text-align: center;
+    color: #e9a209;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-size: 1.8rem;
+    margin-bottom: 40px;
+    border-bottom: 2px solid #e9a209;
+    display: inline-block;
+    width: 100%;
+    padding-bottom: 10px;
+}
+
+/* Grid que se ajusta sozinho */
+.adm-container-pedidos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 25px;
+    padding: 10px;
+}
+
+/* Card do Pedido */
+.adm-card {
+    background: #1e1e1e;
+    border-radius: 20px;
+    padding: 25px;
+    border-left: 8px solid #e9a209; /* Barra lateral de destaque */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.adm-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(233, 162, 9, 0.2);
+}
+
+/* Cabeçalho do Card */
+.adm-info-cliente {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.adm-info-cliente strong {
+    font-size: 1.2rem;
+    color: #fff;
+}
+
+.adm-info-cliente small {
+    background: #333;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+}
+
+/* Corpo do Pedido */
+.adm-detalhes-pedido {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 15px;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    color: #ccc;
+    border: 1px solid #333;
+}
+
+/* Botões de Ação */
+.adm-botoes-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.adm-btn {
+    flex: 1;
+    min-width: 100px;
+    padding: 12px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: 0.3s;
+    border: none;
+}
+
+/* Cores vibrantes para os botões */
+.adm-btn-preparar { background: #e9a209; color: #000; }
+.adm-btn-entrega { background: #3498db; color: #fff; }
+.adm-btn-concluir { background: #2ecc71; color: #fff; width: 100%; margin-top: 5px;}
+
+.adm-btn:hover {
+    filter: brightness(1.2);
+    transform: scale(1.05);
+}

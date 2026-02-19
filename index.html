@@ -18,7 +18,7 @@
 
     <!-- 2. Preload da imagem principal (O SEGREDO DO MOBILE 90+) -->
     <!-- Substitua o caminho abaixo pela sua imagem de fundo/banner principal -->
-    <link rel="preload" as="image" href="./img/webp/combo22.webp" fetchpriority="high">
+    <link rel="preload" as="image" href="./img/webp/combo2.webp" fetchpriority="high">
 
     <!-- 3. Fontes com display=swap (Resolve erro de 'texto invisível') -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&amp;display=swap"
@@ -41,33 +41,92 @@
                 <i class="fa-solid fa-burger"></i>
                 <span>FOOD</span>
             </div>
+
             <!-- Menu Desktop -->
             <ul id="nav_list">
                 <li class="nav-item"><a href="index.html">Início</a></li>
                 <li class="nav-item"><a href="#menu">Cardápio</a></li>
                 <li class="nav-item"><a href="#avaliacoes">Avaliações</a></li>
+                <li class="nav-item"><a href="login.html">Login</a></li>
             </ul>
-            <!-- Ações (Sempre visíveis no Mobile) -->
+
+            <!-- Ações -->
             <div class="nav-actions">
                 <a href="#menu" class="btn-default" id="peca-aqui-fixo">Peça Aqui</a>
-                <!-- BOTÃO DO CARRINHO -->
+
+                  
+                <!-- Botão Carrinho -->
                 <button id="cart-btn" type="button">
-                    <i class="fa-solid fa-cart-shopping"></i> <!-- Verifique se está exatamente assim -->
+                    <i class="fa-solid fa-cart-shopping"></i>
                     <span id="cart-count">0</span>
                 </button>
+
+                <!-- Botão Rastreio -->
+                <button type="button" id="btn-rastreio">📦 Rastreio</button>
+
+
+                <!-- Menu Mobile -->
                 <button id="mobile_btn">
                     <i class="fa-solid fa-bars"></i>
                 </button>
             </div>
         </nav>
-        <!-- Menu Mobile -->
-        <div id="mobile-menu">
-            <ul id="mobile_nav_list">
-                <li><a href="index.html">Início</a></li>
-                <li><a href="#menu">Cardápio</a></li>
-                <li><a href="#avaliiacao">Avaliações</a></li>
-            </ul>
+
+        <!-- Dropdown do carrinho -->
+       <div id="cart-dropdown">
+    <h3>🛒 Seu carrinho</h3>
+    <ul id="cart-items"></ul>
+
+    <div id="form-entrega"
+        style="display: flex; flex-direction: column; gap: 8px; padding: 10px; border-top: 1px solid #eee; margin-top: 10px;">
+
+        <input type="text" id="nome-cliente" placeholder="Seu Nome"
+            style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+
+        <input type="tel" id="telefone" placeholder="Telefone (ex: 43 99999-9999)"
+            style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+
+        <input type="text" id="cep" placeholder="CEP (Apenas números)" maxlength="9"
+            style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+
+        <input type="text" id="rua" placeholder="Rua / Logradouro"
+            style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+
+        <input type="text" id="bairro" placeholder="Bairro"
+            style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+
+        <input type="text" id="numero" placeholder="Número"
+            style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+
+        <select id="forma-pagamento"
+            style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; background-color: white; cursor: pointer;">
+            <option value="">Selecione a forma de pagamento</option>
+            <option value="credit_card">💳 Cartão de Crédito</option>
+            <option value="debit_card">💳 Cartão de Débito</option>
+            <option value="pix">✨ Pix</option>
+            <option value="dinheiro">💵 Dinheiro (na entrega)</option>
+        </select>
+
+        <!-- 🔽 CAMPOS DO CARTÃO DENTRO DO form-entrega -->
+        <div id="cartao-info" style="display:none;">
+            <input type="text" id="numeroCartao" placeholder="Número do cartão"
+                style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+
+            <input type="text" id="nomeCartao" placeholder="Nome no cartão"
+                style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+
+            <input type="text" id="validadeCartao" placeholder="Validade MM/AA"
+                style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+
+            <input type="text" id="cvvCartao" placeholder="CVV"
+                style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
         </div>
+
+    </div>
+
+    <!-- 🔥 BOTÃO FICA FORA do form-entrega mas DENTRO do cart-dropdown -->
+  <button id="finalizar-compra">Finalizar Pedido</button>
+
     </header>
     <main id="content">
         <section id="home">
@@ -99,27 +158,31 @@
         <section id="menu">
             <h2 class="section-title">Cardápio</h2>
             <h3 class="section-subtitle">Nossos lanches especiais 🍔</h3>
+            <!-- Botão Simples (Como o da imagem original) -->
+            <!-- Menu de bebidas atualizado com a classe btn-cart -->
             <div class="categories-container">
-                <!-- Verifique se o ID é btn-bebidas -->
-                <button class="category-btn" id="btn-bebidas" type="button">
+                <!-- O botão laranja que você quer manter -->
+                <button id="btn-bebidas" type="button">
                     🥤 Escolher Bebida
                 </button>
-                <!-- Verifique se o ID é bebidas-opcoes -->
+
+                <!-- A caixa branca que vai aparecer/sumir -->
                 <div id="bebidas-opcoes" class="bebidas-opcoes">
-                    <h3 style="color:#333; margin-bottom:10px;">Escolha sua bebida</h3>
-                    <!-- IMPORTANTE: Cada botão deve ter data-nome e data-preco -->
+                    <h3>Escolha sua bebida</h3>
                     <button class="bebida-item btn-cart" data-nome="Coca-Cola" data-preco="6.00" type="button">
                         <span>Coca-Cola</span> <span>R$ 6,00</span>
                     </button>
                     <button class="bebida-item btn-cart" data-nome="Pepsi" data-preco="6.00" type="button">
                         <span>Pepsi</span> <span>R$ 6,00</span>
                     </button>
-                    <button class="bebida-item btn-cart" data-nome="Suco Natural" data-preco="8.00" type="button">
-                        <span>Suco Natural</span> <span>R$ 8,00</span>
+                    <button class="bebida-item btn-cart" data-nome="Guarana" data-preco="8.00" type="button">
+                        <span>Guarana </span> <span>R$ 8,00</span>
                     </button>
                     <button id="btn-fechar-bebidas" type="button">Fechar</button>
                 </div>
             </div>
+
+
             <!-- Navegação dos Hambúrgueres  -->
             <div class="menu-navigation">
                 <button id="prev-btn"><i class="fa-solid fa-chevron-left"></i></button>
@@ -357,6 +420,36 @@
                     </div>
                 </div>
             </section>
+            <!-- =========================
+     MODAL DE ACOMPANHAMENTO DO PEDIDO
+========================= -->
+            <div id="modal-acompanhamento">
+                <!-- Título -->
+                <h3>Pedido Recebido! 🚀</h3>
+
+                <!-- Status do pedido -->
+                <div id="status-pedido">
+                    <p>
+                        <strong>Status:</strong>
+                        <span id="status-texto">Preparando seu lanche...</span>
+                    </p>
+                    <p>
+                        <strong>Tempo Estimado:</strong>
+                        <span id="tempo-estimado">30 - 45 min</span>
+                    </p>
+                </div>
+
+                <!-- Barra de progresso -->
+                <div class="barra-progresso-container">
+                    <div id="barra-progresso"></div>
+                </div>
+
+                <!-- Texto informativo -->
+                <p>Enviamos os detalhes para o WhatsApp da loja.</p>
+
+                <!-- Botão de fechar -->
+                <button id="btn-fechar-bebidas" onclick="fecharAcompanhamento()">Entendido</button>
+            </div>
 
     </main>
     <footer class="footer">
@@ -386,14 +479,17 @@
         </div>
     </div>
     <!--CARRINHO-->
-    <div id="cart-dropdown">
-        <h3>🛒 Seu carrinho</h3>
-        <ul id="cart-items"></ul>
-        <button id="finalizar-compra">Finalizar pedido</button>
-    </div>
-    <script src="java/carrinho.js" defer></script>
-    <script src="java/script.js" defer></script>
-    <script src="java/rolagem.js" defer></script>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="script.js"></script>
+    <script src="status.js"></script>
+    <script src="rolagem.js"></script>
+
+    <!-- SDK Mercado Pago -->
+
+
 </body>
 
 </html>
