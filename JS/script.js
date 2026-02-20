@@ -22,16 +22,67 @@ let carrinho = JSON.parse(localStorage.getItem("carrinho")) || [];
 // ============================================================
 document.addEventListener("DOMContentLoaded", () => {
     console.log("✅ Inicializando aplicação...");
-    
+
+    // Inicializações gerais
     renderizarCarrinho();
     inicializarMenus();
     inicializarCarrinho();
     inicializarFormularios();
     inicializarEventosEspeciais();
-    
+
+    // ====================================================
+    // Modal de acompanhamento do pedido
+    // ====================================================
+    const ultimoPedido = localStorage.getItem("ultimoPedido");
+    const statusPedido = localStorage.getItem("statusPedido"); // opcional
+
+    if (ultimoPedido) {
+        mostrarModalAcompanhamento(); // abre a modal automaticamente
+        if (statusPedido) {
+            const statusEl = document.getElementById("status-texto");
+            if (statusEl) statusEl.innerText = statusPedido;
+        }
+    }
+
+    // ====================================================
+    // Botão de histórico
+    // ====================================================
+    const btnRastreio = document.getElementById("btn-rastreio-historico");
+    const clienteTelefone = localStorage.getItem("clienteTelefone");
+    if (clienteTelefone && btnRastreio) {
+        btnRastreio.style.display = "inline-block";
+        btnRastreio.addEventListener("click", handleRastreio);
+    }
+
+    // ====================================================
+    // Botão Sair
+    // ====================================================
+    const clienteNome = localStorage.getItem("clienteNome");
+    if (clienteNome && clienteTelefone) {
+        // Mostrar o botão de sair (deve existir no HTML com id="btn-sair")
+        const btnSair = document.getElementById("btn-sair");
+        if (btnSair) {
+            btnSair.style.display = "inline-block";
+
+            btnSair.addEventListener("click", () => {
+                // Limpa dados do cliente
+                localStorage.removeItem("clienteNome");
+                localStorage.removeItem("clienteTelefone");
+                localStorage.removeItem("ultimoPedido");
+                localStorage.removeItem("statusPedido");
+
+                // Redireciona para login
+                window.location.href = "login.html";
+            });
+        }
+
+        // Opcional: esconder link de login se existir
+        const loginLink = document.querySelector('#nav_list li a[href="login.html"]');
+        if (loginLink) loginLink.parentElement.style.display = "none";
+    }
+
     console.log("✅ Aplicação inicializada com sucesso!");
 });
-
 // ============================================================
 // 3. INICIALIZADORES
 // ============================================================
@@ -43,7 +94,7 @@ function inicializarMenus() {
     // Menu Mobile
     const mobileBtn = document.getElementById("mobile_btn");
     const mobileMenu = document.getElementById("mobile-menu");
-    
+
     if (mobileBtn && mobileMenu) {
         mobileBtn.addEventListener("click", (e) => {
             e.stopPropagation();
@@ -54,7 +105,7 @@ function inicializarMenus() {
     // Dropdown de Bebidas
     const btnBebidas = document.getElementById("btn-bebidas");
     const menuBebidas = document.getElementById("bebidas-opcoes");
-    
+
     if (btnBebidas && menuBebidas) {
         btnBebidas.addEventListener("click", (e) => {
             e.preventDefault();
@@ -365,7 +416,7 @@ function toggleCarrinho() {
  */
 window.fecharTudo = function () {
     console.log("🔒 Fechando todos os menus");
-    
+
     const elementos = [
         'cart-dropdown',
         'overlay',
@@ -416,7 +467,7 @@ function adicionarAoCarrinho(btn) {
     }
 
     const itemExistente = carrinho.find(p => p.nome === nome && p.obs === obsFinal);
-    
+
     if (itemExistente) {
         if (itemExistente.qtd >= CONFIG.MAX_QUANTIDADE) {
             alert(`⚠️ Quantidade máxima é ${CONFIG.MAX_QUANTIDADE}!`);
@@ -556,7 +607,7 @@ async function buscarCEP(event) {
 
     try {
         const response = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
-        
+
         if (!response.ok) {
             throw new Error(`HTTP ${response.status}`);
         }
@@ -715,7 +766,7 @@ window.finalizarPedido = async function () {
  */
 function mostrarModalPix(total, callback) {
     const modalPix = document.getElementById("pix-modal");
-    
+
     if (!modalPix) {
         console.error("❌ Modal PIX não encontrado");
         return;
@@ -723,7 +774,7 @@ function mostrarModalPix(total, callback) {
 
     document.getElementById("pix-qrcode").src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(total.toFixed(2))}`;
     document.getElementById("pix-valor").textContent = `R$ ${total.toFixed(2)}`;
-    
+
     modalPix.classList.add("active");
 
     document.getElementById("pix-ok").onclick = () => {
@@ -840,55 +891,25 @@ async function salvarPedidoFirebase(dados, forma, msgFinal, total) {
         alert(`❌ Erro: ${erro.message}`);
     }
 }
+// ============================================================
+// MODAL DE ACOMPANHAMENTO CONTROLADA PELO FIREBASE
+// ============================================================
 
-/**
- * Mostra modal de acompanhamento do pedido
- */
 function mostrarModalAcompanhamento() {
-    const modalAcompanhamento = document.getElementById('modal-acompanhamento');
-    
-    if (modalAcompanhamento) {
-        document.getElementById('tempo-estimado').innerText = "30-50 min";
-        modalAcompanhamento.style.display = 'block';
-        document.getElementById('overlay').classList.add('active');
-        animarBarraProgresso();
-    }
-}
-
-/**
- * Limpa todos os campos do formulário
- */
-function limparFormulario() {
-    const campos = [
-        "nome-cliente",
-        "telefone",
-        "cep",
-        "rua",
-        "bairro",
-        "numero",
-        "forma-pagamento"
-    ];
-
-    campos.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = "";
-    });
-}
-
-/**
- * Fecha modal de acompanhamento
- */
-window.fecharAcompanhamento = function () {
     const modal = document.getElementById('modal-acompanhamento');
-    if (modal) {
-        modal.style.display = 'none';
-    }
-    document.getElementById('overlay')?.classList.remove('active');
-};
+    const overlay = document.getElementById('overlay');
 
-/**
- * Anima a barra de progresso
- */
+    if (modal) modal.classList.add('active');
+    if (overlay) overlay.classList.add('active');
+}
+
+function fecharAcompanhamento() {
+    const modal = document.getElementById('modal-acompanhamento');
+    const overlay = document.getElementById('overlay');
+
+    if (modal) modal.classList.remove('active');
+    if (overlay) overlay.classList.remove('active');
+}
 function animarBarraProgresso() {
     const barra = document.getElementById('barra-progresso');
     if (barra) {
