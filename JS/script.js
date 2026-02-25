@@ -21,67 +21,316 @@ let carrinho = JSON.parse(localStorage.getItem("carrinho")) || [];
 // 2. INICIALIZAÇÃO DO DOM
 // ============================================================
 document.addEventListener("DOMContentLoaded", () => {
+
     console.log("✅ Inicializando aplicação...");
 
-    // Inicializações gerais
+
+
+    // ====================================================
+    // 🔒 VERIFICAR LOGIN
+    // ====================================================
+
+    const clienteTelefone =
+        localStorage.getItem("clienteTelefone");
+
+
+    const paginaAtual =
+        window.location.pathname;
+
+
+    // Só bloqueia se NÃO for login.html
+
+    if (!clienteTelefone &&
+        !paginaAtual.includes("login.html")) {
+
+        console.log("🔒 Usuário não logado");
+
+        window.location.href = "login.html";
+
+        return;
+
+    }
+
+
+    // ====================================================
+    // 🔧 INICIALIZAÇÃO GERAL (IGUAL SEU CODIGO)
+    // ====================================================
+
     renderizarCarrinho();
+
     inicializarMenus();
+
     inicializarCarrinho();
+
     inicializarFormularios();
+
     inicializarEventosEspeciais();
 
+
+
     // ====================================================
-    // Modal de acompanhamento do pedido
+    // MODAL PEDIDO
     // ====================================================
-    const ultimoPedido = localStorage.getItem("ultimoPedido");
-    const statusPedido = localStorage.getItem("statusPedido"); // opcional
+
+    const ultimoPedido =
+        localStorage.getItem("ultimoPedido");
+
+    const statusPedido =
+        localStorage.getItem("statusPedido");
+
 
     if (ultimoPedido) {
-        mostrarModalAcompanhamento(); // abre a modal automaticamente
+
+        mostrarModalAcompanhamento();
+
         if (statusPedido) {
-            const statusEl = document.getElementById("status-texto");
-            if (statusEl) statusEl.innerText = statusPedido;
+
+            const statusEl =
+                document.getElementById("status-texto");
+
+            if (statusEl)
+                statusEl.innerText = statusPedido;
+
         }
+
     }
 
+
+
     // ====================================================
-    // Botão de histórico
+    // BOTÃO HISTÓRICO
     // ====================================================
-    const btnRastreio = document.getElementById("btn-rastreio-historico");
-    const clienteTelefone = localStorage.getItem("clienteTelefone");
+
+    const btnRastreio =
+        document.getElementById(
+            "btn-rastreio-historico"
+        );
+
+
     if (clienteTelefone && btnRastreio) {
-        btnRastreio.style.display = "inline-block";
-        btnRastreio.addEventListener("click", handleRastreio);
+
+        btnRastreio.style.display =
+            "inline-block";
+
+        btnRastreio.addEventListener(
+            "click",
+            handleRastreio
+        );
+
     }
 
+
+
     // ====================================================
-    // Botão Sair
+    // BOTÃO SAIR
     // ====================================================
-    const clienteNome = localStorage.getItem("clienteNome");
+
+    const clienteNome =
+        localStorage.getItem(
+            "clienteNome"
+        );
+
+
     if (clienteNome && clienteTelefone) {
-        // Mostrar o botão de sair (deve existir no HTML com id="btn-sair")
-        const btnSair = document.getElementById("btn-sair");
+
+        const btnSair =
+            document.getElementById(
+                "btn-sair"
+            );
+
+
         if (btnSair) {
-            btnSair.style.display = "inline-block";
 
-            btnSair.addEventListener("click", () => {
-                // Limpa dados do cliente
-                localStorage.removeItem("clienteNome");
-                localStorage.removeItem("clienteTelefone");
-                localStorage.removeItem("ultimoPedido");
-                localStorage.removeItem("statusPedido");
+            btnSair.style.display =
+                "inline-block";
 
-                // Redireciona para login
-                window.location.href = "login.html";
-            });
+
+            btnSair.addEventListener(
+                "click",
+                () => {
+
+                    localStorage.removeItem(
+                        "clienteNome"
+                    );
+
+                    localStorage.removeItem(
+                        "clienteTelefone"
+                    );
+
+                    localStorage.removeItem(
+                        "ultimoPedido"
+                    );
+
+                    localStorage.removeItem(
+                        "statusPedido"
+                    );
+
+
+                    window.location.href =
+                        "login.html";
+
+                });
+
         }
 
-        // Opcional: esconder link de login se existir
-        const loginLink = document.querySelector('#nav_list li a[href="login.html"]');
-        if (loginLink) loginLink.parentElement.style.display = "none";
+
+
+        // esconder login
+
+        const loginLink =
+            document.querySelector(
+                '#nav_list li a[href="login.html"]'
+            );
+
+
+        if (loginLink)
+
+            loginLink.parentElement.style.display =
+                "none";
+
+
     }
 
-    console.log("✅ Aplicação inicializada com sucesso!");
+
+
+    // ====================================================
+    // 🍔 AUTO PREENCHER (ESTILO APP DELIVERY)
+    // ====================================================
+
+
+    const nomeSalvo =
+        localStorage.getItem(
+            "clienteNome"
+        );
+
+
+    if (nomeSalvo) {
+
+        const campo =
+            document.getElementById(
+                "nome-cliente"
+            );
+
+
+        if (campo)
+
+            campo.value =
+                nomeSalvo;
+
+    }
+
+
+
+    const telSalvo =
+        localStorage.getItem(
+            "clienteTelefone"
+        );
+
+
+    if (telSalvo) {
+
+        const campo =
+            document.getElementById(
+                "telefone"
+            );
+
+
+        if (campo)
+
+            campo.value =
+                telSalvo;
+
+    }
+
+
+
+    // ====================================================
+    // 🔥 ENDEREÇO FIREBASE
+    // ====================================================
+
+    if (typeof db !== "undefined") {
+
+        const tel =
+            localStorage.getItem(
+                "clienteTelefone"
+            );
+
+
+        if (tel) {
+
+            db.ref(
+                "clientes/" + tel
+            )
+                .once("value")
+                .then(s => {
+
+
+                    const d = s.val();
+
+                    if (!d) return;
+
+
+
+                    if (d.endereco) {
+
+                        console.log(
+                            "📦 Endereço carregado"
+                        );
+
+
+
+                        const cep =
+                            document.getElementById("cep");
+
+                        const rua =
+                            document.getElementById("rua");
+
+                        const bairro =
+                            document.getElementById("bairro");
+
+                        const numero =
+                            document.getElementById("numero");
+
+
+
+                        if (cep)
+                            cep.value =
+                                d.endereco.cep || "";
+
+
+                        if (rua)
+                            rua.value =
+                                d.endereco.rua || "";
+
+
+                        if (bairro)
+                            bairro.value =
+                                d.endereco.bairro || "";
+
+
+                        if (numero)
+                            numero.value =
+                                d.endereco.numero || "";
+
+
+                    }
+
+
+                });
+
+
+        }
+
+
+    }
+
+
+
+    console.log(
+        "✅ Aplicação inicializada com sucesso!"
+    );
+
+
 });
 // ============================================================
 // 3. INICIALIZADORES
@@ -226,7 +475,6 @@ function inicializarEventosEspeciais() {
         btnRastreio.addEventListener("click", handleRastreio);
     }
 }
-
 // ============================================================
 // 4. FUNÇÕES DE LOGIN E CADASTRO COM FIREBASE
 // ============================================================
@@ -235,8 +483,14 @@ function inicializarEventosEspeciais() {
  * Valida o formato do telefone
  */
 function validarTelefone(telefone) {
-    const telefoneLimpo = telefone.replace(/\D/g, '');
-    return telefoneLimpo.length >= 10 && telefoneLimpo.length <= 11;
+
+    const telefoneLimpo =
+        telefone.replace(/\D/g, '');
+
+    return telefoneLimpo.length >= 10
+        &&
+        telefoneLimpo.length <= 11;
+
 }
 
 /**
@@ -244,83 +498,179 @@ function validarTelefone(telefone) {
  * Salva o telefone como ID único no Firebase
  */
 function handleLogin(e) {
+
     e.preventDefault();
-    console.log("🔐 Processando login/cadastro...");
 
-    const nome = document.getElementById("cliente-nome")?.value.trim();
-    const telefone = document.getElementById("cliente-tel")?.value.trim();
+    console.log(
+        "🔐 Processando login..."
+    );
 
-    // Validação básica
+    const nome =
+        document
+            .getElementById("cliente-nome")
+            ?.value
+            .trim();
+
+    let telefone =
+        document
+            .getElementById("cliente-tel")
+            ?.value
+            .trim();
+
     if (!nome || !telefone) {
-        alert("❌ Preencha todos os campos!");
+
+        alert(
+            "Preencha tudo"
+        );
+
         return;
+
     }
 
-    // Validar formato do telefone
+    /* limpa telefone */
+
+    telefone =
+        telefone
+            .replace(/\D/g, '');
+
+    /* valida telefone */
+
     if (!validarTelefone(telefone)) {
-        alert("❌ Telefone inválido! Use o formato: 11999999999");
+
+        alert(
+            "Telefone inválido"
+        );
+
         return;
+
     }
 
-    // Salvar localmente
-    localStorage.setItem("clienteNome", nome);
-    localStorage.setItem("clienteTelefone", telefone);
-    console.log("✅ Dados salvos no localStorage");
+    /* salva local */
 
-    // Salvar no Firebase com telefone como ID
-    salvarClienteFirebase(nome, telefone);
+    localStorage.setItem(
+        "clienteNome",
+        nome
+    );
+
+    localStorage.setItem(
+        "clienteTelefone",
+        telefone
+    );
+
+    console.log(
+        "Salvo local"
+    );
+
+    /* salva firebase */
+
+    salvarClienteFirebase(
+        nome,
+        telefone
+    );
+
 }
 
 /**
  * Salva os dados do cliente no Firebase usando telefone como ID
  */
-function salvarClienteFirebase(nome, telefone) {
-    console.log("💾 Verificando cliente no Firebase...");
+function salvarClienteFirebase(
+    nome,
+    telefone
+) {
+
+    console.log(
+        "Firebase cliente"
+    );
 
     if (typeof db === 'undefined') {
-        console.error("❌ Firebase não está inicializado!");
-        alert("⚠️ Cadastro local realizado!");
-        window.location.href = "index.html";
+
+        console.log(
+            "Sem firebase"
+        );
+
+        window.location.href =
+            "index.html";
+
         return;
+
     }
 
-    const clienteRef = db.ref("clientes/" + telefone);
+    const clienteRef =
+        db.ref(
+            "clientes/" + telefone
+        );
 
-    clienteRef.once("value", (snapshot) => {
+    clienteRef.once(
+        "value",
 
-        if (snapshot.exists()) {
-            console.log("👤 Cliente já existe, apenas atualizando data...");
+        snapshot => {
 
-            clienteRef.update({
-                nome: nome,
-                dataAtualizacao: new Date().toISOString()
-            });
+            if (snapshot.exists()) {
 
-            alert("✅ Login realizado com sucesso!");
+                clienteRef.update({
 
-        } else {
-            console.log("🆕 Cliente novo, criando cadastro...");
+                    nome: nome,
 
-            clienteRef.set({
-                nome: nome,
-                telefone: telefone,
-                endereco: "", // 🔥 já deixa preparado
-                dataCadastro: new Date().toISOString(),
-                dataAtualizacao: new Date().toISOString(),
-                status: "ativo"
-            });
+                    dataAtualizacao:
+                        new Date()
+                            .toISOString()
 
-            alert("✅ Cadastro realizado com sucesso!");
+                });
+
+                console.log(
+                    "Cliente existe"
+                );
+
+            }
+            else {
+
+                clienteRef.set({
+
+                    nome: nome,
+
+                    telefone: telefone,
+
+                    endereco: {},
+
+                    dataCadastro:
+                        new Date()
+                            .toISOString(),
+
+                    dataAtualizacao:
+                        new Date()
+                            .toISOString(),
+
+                    status: "ativo"
+
+                });
+
+                console.log(
+                    "Cliente novo"
+                );
+
+            }
+
+            window.location.href =
+                "index.html";
+
+        },
+
+        erro => {
+
+            console.log(
+                "Erro firebase",
+                erro
+            );
+
+            alert(
+                "Erro Firebase"
+            );
+
         }
 
-        window.location.href = "index.html";
+    );
 
-    }, (erro) => {
-        console.error("❌ Erro ao verificar cliente:", erro);
-        alert("Erro ao acessar o banco de dados.");
-    });
 }
-
 
 // ============================================================
 // 5. FUNÇÕES DO CARRINHO
@@ -574,12 +924,9 @@ function configurarSetas(contId, prevId, nextId) {
 }
 
 // ============================================================
-// 9. VALIDAÇÃO E FORMATAÇÃO DE FORMULÁRIO
+// 9. CEP
 // ============================================================
 
-/**
- * Mascara o CEP com formato XXXXX-XXX
- */
 function mascararCEP(event) {
     let cep = event.target.value.replace(/\D/g, '');
 
@@ -590,45 +937,99 @@ function mascararCEP(event) {
     event.target.value = cep;
 }
 
-/**
- * Busca dados do CEP na API ViaCEP
- */
-async function buscarCEP(event) {
-    let cep = event.target.value.replace(/\D/g, '');
+function buscarCEP() {
 
-    console.log("🔍 Buscando CEP:", cep);
+    const cep =
+        document.getElementById("cep")
+            .value
+            .replace(/\D/g, '');
 
-    if (cep.length !== CONFIG.CEP_LENGTH) {
-        console.warn("❌ CEP inválido (deve ter 8 dígitos)");
-        document.getElementById("rua").value = "";
-        document.getElementById("bairro").value = "";
-        return;
-    }
 
-    try {
-        const response = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+    if (cep.length != 8) return;
 
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
 
-        const dados = await response.json();
+    console.log("Buscando CEP:", cep);
 
-        if (dados.erro) {
-            alert("❌ CEP não encontrado!");
-            return;
-        }
 
-        document.getElementById("rua").value = dados.logradouro || "";
-        document.getElementById("bairro").value = dados.bairro || "";
-        console.log("✅ CEP encontrado!");
+    // API 1
 
-    } catch (erro) {
-        console.error("❌ Erro ao buscar CEP:", erro);
-        alert("❌ Erro ao buscar CEP. Verifique sua conexão.");
-    }
+    fetch(
+        "https://viacep.com.br/ws/" + cep + "/json/"
+    )
+
+        .then(r => r.json())
+
+        .then(d => {
+
+
+            if (d.erro) {
+
+                throw "Erro";
+
+            }
+
+
+            preencherEndereco(d);
+
+        })
+
+
+        .catch(() => {
+
+
+            console.log("ViaCEP falhou");
+
+
+            // API 2 backup
+
+            fetch(
+                "https://brasilapi.com.br/api/cep/v1/" + cep
+            )
+
+                .then(r => r.json())
+
+                .then(d => {
+
+
+                    preencherEndereco({
+
+                        logradouro: d.street,
+
+                        bairro: d.neighborhood
+
+                    });
+
+
+                })
+
+                .catch(() => {
+
+
+                    alert("Erro ao buscar CEP");
+
+                });
+
+
+        });
+
+
 }
 
+
+
+function preencherEndereco(dados) {
+
+    document.getElementById("rua").value =
+        dados.logradouro || "";
+
+
+    document.getElementById("bairro").value =
+        dados.bairro || "";
+
+
+    console.log("CEP OK");
+
+}
 // ============================================================
 // 10. RASTREIO
 // ============================================================
@@ -671,61 +1072,100 @@ function handleRastreio() {
 }
 
 // ============================================================
-// 11. FINALIZAR PEDIDO
+// 11. FINALIZAR PEDIDO PART 1
 // ============================================================
-
-/**
- * Valida os dados do formulário
- */
+ /* Valida os dados do formulário*/
+ 
 function validarFormularioPedido() {
+
     const dados = {
-        nomeCli: document.getElementById("nome-cliente")?.value.trim(),
-        telCli: document.getElementById("telefone")?.value.trim(),
-        cep: document.getElementById("cep")?.value.trim().replace(/\D/g, ''),
-        rua: document.getElementById("rua")?.value.trim(),
-        bairro: document.getElementById("bairro")?.value.trim(),
-        numero: document.getElementById("numero")?.value.trim(),
-        formaPagamento: document.getElementById("forma-pagamento")?.value,
+
+        nomeCli:
+            document.getElementById("nome-cliente")?.value.trim(),
+
+        telCli:
+            document.getElementById("telefone")?.value.trim(),
+
+        cep:
+            document.getElementById("cep")?.value.trim().replace(/\D/g, ''),
+
+        rua:
+            document.getElementById("rua")?.value.trim(),
+
+        bairro:
+            document.getElementById("bairro")?.value.trim(),
+
+        numero:
+            document.getElementById("numero")?.value.trim(),
+
+        formaPagamento:
+            document.getElementById("forma-pagamento")?.value,
+
     };
+
 
     const validacoes = [
+
         { condicao: !dados.nomeCli, mensagem: "❌ Insira seu nome!", elemento: "nome-cliente" },
+
         { condicao: !dados.telCli, mensagem: "❌ Insira seu telefone!", elemento: "telefone" },
+
         { condicao: !dados.cep, mensagem: "❌ Insira seu CEP!", elemento: "cep" },
+
         { condicao: !dados.rua, mensagem: "❌ Insira a rua!", elemento: "rua" },
+
         { condicao: !dados.bairro, mensagem: "❌ Insira o bairro!", elemento: "bairro" },
+
         { condicao: !dados.numero, mensagem: "❌ Insira o número!", elemento: "numero" },
+
         { condicao: !dados.formaPagamento, mensagem: "❌ Selecione a forma de pagamento!", elemento: "forma-pagamento" },
+
     ];
 
+
     for (let validacao of validacoes) {
+
         if (validacao.condicao) {
+
             alert(validacao.mensagem);
+
             document.getElementById(validacao.elemento)?.focus();
+
             return null;
+
         }
+
     }
 
+
     return dados;
+
 }
 
-/**
+
+/*=================================
  * Converte forma de pagamento para texto
- */
+ ==============================*/
 function obterNomePagamento(formaPagamento) {
+
     const mapeamento = {
-        "pix": "Pix",
-        "dinheiro": "Dinheiro",
-        "credit_card": "Cartão de Crédito",
-        "debit_card": "Cartão de Débito"
+
+        "online": "Mercado Pago"
+
     };
-    return mapeamento[formaPagamento] || "Não informado";
+
+    return mapeamento[formaPagamento] || "Mercado Pago";
+
 }
 
-/**
- * Finaliza o pedido
- */
+
+
+// ===========================
+// Finaliza pedido Parte 2 fomade pagamento
+// ===========================
+
 window.finalizarPedido = async function () {
+
     console.log("🛒 Iniciando finalização de pedido...");
 
     if (carrinho.length === 0) {
@@ -733,59 +1173,52 @@ window.finalizarPedido = async function () {
         return;
     }
 
+    // ✅ Valida todos os campos do formulário
     const dados = validarFormularioPedido();
     if (!dados) return;
 
-    const forma = obterNomePagamento(dados.formaPagamento);
-    const endereco = `${dados.rua}, ${dados.numero} - ${dados.bairro} - CEP: ${dados.cep}`;
-
+    // ==========================
+    // Calcula total e itens
+    // ==========================
     let total = 0;
     let itensTxt = "";
-
     carrinho.forEach(i => {
         const subtotalItem = i.preco * i.qtd;
         itensTxt += `• *${i.nome}* x${i.qtd}\n${i.obs ? `  _Obs: ${i.obs}_\n` : ""}  Valor: R$ ${subtotalItem.toFixed(2)}\n\n`;
         total += subtotalItem;
     });
 
+    const endereco = `${dados.rua}, ${dados.numero} - ${dados.bairro} - CEP: ${dados.cep}`;
+    const forma = dados.formaPagamento === "online" ? "Mercado Pago" : "Dinheiro na entrega";
+
     const msgFinal = `🛒 *NOVO PEDIDO*\n👤 *Cliente:* ${dados.nomeCli}\n📞 *Tel:* ${dados.telCli}\n📍 *Endereço:* ${endereco}\n💳 *Pagamento:* ${forma}\n\n*ITENS:*\n${itensTxt}💰 *TOTAL: R$ ${total.toFixed(2)}*`;
 
     console.log("✅ Dados validados");
 
-    if (dados.formaPagamento === "pix") {
-        mostrarModalPix(total, () => {
-            salvarPedidoFirebase(dados, forma, msgFinal, total);
-        });
-    } else {
-        salvarPedidoFirebase(dados, forma, msgFinal, total);
+    // ==========================
+    // SE FOR ONLINE → ABRE MERCADO PAGO
+    // ==========================
+    if (dados.formaPagamento === "online") {
+        console.log("💳 Pagamento online selecionado, abrindo Mercado Pago...");
+        abrirMercadoPago(total, dados); // função modular da pasta /pagamentos
+        return; // evita salvar duas vezes antes do pagamento ser concluído
     }
+
+    // ==========================
+    // DINHEIRO → SALVA DIRETO NO FIREBASE
+    // ==========================
+    await salvarPedidoFirebase(dados, forma, msgFinal, total);
+
+    // Limpa carrinho e formulário
+    carrinho = [];
+    salvarCarrinho();
+    limparFormulario();
+
+    alert("✅ Pedido finalizado! Você escolheu pagar em dinheiro na entrega.");
 };
-
-/**
- * Mostra modal com QR Code do PIX
- */
-function mostrarModalPix(total, callback) {
-    const modalPix = document.getElementById("pix-modal");
-
-    if (!modalPix) {
-        console.error("❌ Modal PIX não encontrado");
-        return;
-    }
-
-    document.getElementById("pix-qrcode").src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(total.toFixed(2))}`;
-    document.getElementById("pix-valor").textContent = `R$ ${total.toFixed(2)}`;
-
-    modalPix.classList.add("active");
-
-    document.getElementById("pix-ok").onclick = () => {
-        modalPix.classList.remove("active");
-        callback();
-    };
-}
-
-/**
+/*==========================
  * Salva referência do pedido no cliente
- */
+ ========================================*/
 function salvarUltimoPedidoCliente(telCli, pedidoId) {
     if (typeof db === 'undefined') {
         console.warn("⚠️ Firebase não disponível para salvar último pedido");
@@ -812,9 +1245,9 @@ function salvarUltimoPedidoCliente(telCli, pedidoId) {
     }
 }
 
-/**
+/*============================================
  * Salva pedido no Firebase - COM TELEFONE COMO ID DO CLIENTE
- */
+============================================= */
 async function salvarPedidoFirebase(dados, forma, msgFinal, total) {
     try {
         console.log("💾 Salvando pedido no Firebase...");
@@ -823,12 +1256,25 @@ async function salvarPedidoFirebase(dados, forma, msgFinal, total) {
             throw new Error("Firebase não está inicializado");
         }
 
-        // 🔥 TELEFONE VIRA A PASTA PRINCIPAL
-        const telefoneCliente = dados.telCli;
 
-        // 🔥 Pedido agora fica dentro do telefone
-        const novoPedidoRef = db.ref('pedidos/' + telefoneCliente).push();
-        const pedidoId = novoPedidoRef.key;
+        // 🔥 TELEFONE VIRA A PASTA PRINCIPAL
+
+        let telefoneCliente = dados.telCli;
+
+        if (!telefoneCliente) {
+            alert("Erro: telefone não encontrado");
+            return;
+        }
+
+        // 🔥 ID do pedido
+        let pedidoId = Date.now();
+
+        // 🔥 Caminho do Firebase
+        let novoPedidoRef =
+            db.ref("pedidos/" + telefoneCliente + "/" + pedidoId);
+
+
+
 
         const pedidoData = {
             id: pedidoId,
@@ -952,3 +1398,75 @@ document.addEventListener('DOMContentLoaded', () => {
         observer.observe(modal, configObserver);
     }
 });
+
+/* ======================
+   💳 MERCADO PAGO
+====================== */
+
+// 🔑 Sua Public Key do Mercado Pago
+const mp = new MercadoPago('APP_USR-51c5a603-717a-4599-b905-137217ac72e0', {
+    locale: 'pt-BR'
+});
+
+
+async function checkoutMercadoPago(dadosPedido) {
+
+    try {
+
+        console.log("📦 Enviando pedido:", dadosPedido);
+
+        const response = await fetch('pagar.php', {
+
+            method: 'POST',
+
+            headers: {
+                'Content-Type': 'application/json'
+            },
+
+            body: JSON.stringify({
+                titulo: "Pedido Hamburgueria",
+                valor: dadosPedido.total,
+                telefone: dadosPedido.telCli
+            })
+
+        });
+
+        const preference = await response.json();
+
+        console.log("✅ Preference criada:", preference);
+
+        mp.checkout({
+
+            preference: {
+                id: preference.id
+            },
+
+            autoOpen: true
+
+        });
+
+    } catch (erro) {
+
+        console.log("❌ Erro Mercado Pago:", erro);
+
+        alert("Erro ao abrir pagamento");
+
+    }
+
+}
+
+
+/* ======================
+   ABRIR MERCADO PAGO
+====================== */
+
+function abrirMercadoPago(total, dados) {
+
+    console.log("💳 Abrindo Mercado Pago");
+
+    checkoutMercadoPago({
+        total: total,
+        telCli: dados.telCli
+    });
+
+}

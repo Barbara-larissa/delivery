@@ -233,6 +233,7 @@ header {
 }
 
 @keyframes float {
+
     0%,
     100% {
         transform: translateY(0);
@@ -630,6 +631,7 @@ header {
 }
 
 @keyframes flutuarChefCompleto {
+
     0%,
     100% {
         transform: translateY(0);
@@ -686,7 +688,7 @@ header {
     z-index: 3000;
     box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
     overflow-y: auto;
-    
+
     /* IMPORTANTE: display none quando inativo */
     display: none !important;
     flex-direction: column;
@@ -835,6 +837,7 @@ header {
 #finalizar-compra:active {
     transform: scale(0.98);
 }
+
 /* ===== FORMULÁRIO DE ENTREGA ===== */
 #form-entrega {
     display: flex !important;
@@ -1016,6 +1019,7 @@ header {
 }
 
 @keyframes cartBounce {
+
     0%,
     100% {
         transform: scale(1);

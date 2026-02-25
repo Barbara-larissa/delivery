@@ -3,86 +3,92 @@
 // ===============================
 
 async function finalizarPedido() {
-    let carrinho = JSON.parse(localStorage.getItem("carrinho")) || [];
 
-    if (carrinho.length === 0) {
-        alert("Seu carrinho está vazio!");
-        return;
-    }
+let carrinho =
+JSON.parse(localStorage.getItem("carrinho")) || [];
 
-    const nome = prompt("Digite seu nome:");
-    if (!nome) return;
+if (carrinho.length === 0) {
+alert("Seu carrinho está vazio!");
+return;
+}
 
-    const telefone = prompt("Digite seu telefone:");
-    if (!telefone) return;
+// pegar dados do formulário
+let nome =
+document.getElementById("nome-cliente").value;
 
-    const cep = prompt("Digite seu CEP:");
-    if (!cep) return;
+let telefone =
+document.getElementById("telefone").value;
 
-    let enderecoCompleto = "";
+let cep =
+document.getElementById("cep").value;
 
-    try {
-        const response = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
-        const data = await response.json();
+let formaPagamento =
+document.getElementById("forma-pagamento").value;
 
-        if (data.erro) {
-            enderecoCompleto = "CEP não encontrado";
-        } else {
-            enderecoCompleto = `${data.logradouro}, ${data.bairro}, ${data.localidade} - ${data.uf}`;
-        }
-    } catch (error) {
-        enderecoCompleto = "Erro ao buscar CEP";
-    }
+if(!nome || !telefone || !cep){
 
-    // 🚀 Perguntar a forma de pagamento
-    let formaPagamento = prompt("Escolha a forma de pagamento: PIX, Dinheiro, Débito ou Crédito").toLowerCase();
-    let cartaoInfo = {};
+alert("Preencha os dados");
 
-    if (formaPagamento === "credito" || formaPagamento === "debito") {
-        // Perguntar os dados do cartão
-        cartaoInfo.numero = prompt("Digite o número do cartão:");
-        cartaoInfo.nomeTitular = prompt("Nome no cartão:");
-        cartaoInfo.validade = prompt("Validade (MM/AA):");
-        cartaoInfo.cvv = prompt("CVV:");
-    }
+return;
 
-    let total = 0;
-    carrinho.forEach(item => {
-        total += item.preco * item.qtd;
-    });
+}
 
-    const pedido = {
-        nome: nome,
-        telefone: telefone,
-        endereco: enderecoCompleto,
-        itens: carrinho,
-        total: total,
-        status: "Recebido",
-        pagamento: formaPagamento,
-        cartao: cartaoInfo, // será vazio se não for cartão
-        data: new Date().toLocaleString()
-    };
 
-    try {
-        await db.ref("pedidos").push(pedido);
+// calcular total
+let total = 0;
 
-        let mensagem = "Pedido enviado com sucesso!\n\nTotal: R$ " + total.toFixed(2);
+carrinho.forEach(item => {
 
-        if (formaPagamento === "pix") {
-            mensagem += "\n\nChave PIX:\nSUA_CHAVE_PIX_AQUI";
-        } else if (formaPagamento === "dinheiro") {
-            mensagem += "\n\nPagamento em dinheiro, troco pode ser necessário.";
-        } else {
-            mensagem += "\n\nPagamento via cartão registrado.";
-        }
+total += item.preco * item.qtd;
 
-        alert(mensagem);
+});
 
-        localStorage.removeItem("carrinho");
-        window.location.reload();
 
-    } catch (error) {
-        console.error("Erro ao salvar pedido:", error);
-        alert("Erro ao enviar pedido.");
-    }
+// dados pedido
+let pedido = {
+
+nome:nome,
+telefone:telefone,
+cep:cep,
+itens:carrinho,
+total:total,
+data:new Date()
+
+};
+
+
+// =========================
+// PAGAMENTO DINHEIRO
+// =========================
+
+if(formaPagamento == "dinheiro"){
+
+await db.ref("pedidos").push(pedido);
+
+alert("Pedido enviado!");
+
+localStorage.removeItem("carrinho");
+
+location.reload();
+
+return;
+
+}
+
+
+// =========================
+// PAGAMENTO ONLINE
+// =========================
+
+if(formaPagamento == "online"){
+
+abrirMercadoPago(total,pedido);
+
+return;
+
+}
+
+
+alert("Escolha a forma de pagamento");
+
 }
