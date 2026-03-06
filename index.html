@@ -64,51 +64,72 @@
                 <button type="button" id="btn-rastreio">📦 Rastreio</button>
 
                 <!-- Botão Sair -->
-                <button id="btn-sair" style="display: none; margin-left: 10px;">
-                    Sair
-                </button>
+                <button id="btn-sair">⎋ Sair</button>
 
                 <!-- Menu Mobile -->
                 <button id="mobile_btn">
                     <i class="fa-solid fa-bars"></i>
                 </button>
             </div>
-        </nav>
 
-        <!-- DROPDOWN DO CARRINHO -->
-        <div id="cart-dropdown">
-            <h3>🛒 Seu carrinho</h3>
-            <ul id="cart-items"></ul>
+            <!-- ============================= -->
+            <!-- CARRINHO SLIDER -->
+            <!-- ============================= -->
+            <div id="cart-dropdown">
+                <div id="cart-header">
+                    <h3>🛒 Seu Carrinho</h3>
+                    <button id="close-cart-btn">&times;</button>
+                </div>
 
-            <div id="form-entrega"
-                style="display: flex; flex-direction: column; gap: 8px; padding: 10px; border-top: 1px solid #eee; margin-top: 10px;">
-                <input type="text" id="nome-cliente" placeholder="Seu Nome"
-                    style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
-                <input type="tel" id="telefone" placeholder="Telefone (ex: 43 99999-9999)"
-                    style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
-                <input type="text" id="cep" placeholder="CEP (Apenas números)" maxlength="9"
-                    style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
-                <input type="text" id="rua" placeholder="Rua / Logradouro"
-                    style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
-                <input type="text" id="bairro" placeholder="Bairro"
-                    style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
-                <input type="text" id="numero" placeholder="Número"
-                    style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                <!-- SLIDER -->
+                <div id="cart-slider">
 
-                <!-- ======== MERCADO PAGO ========== -->
-                <h3>Forma de pagamento</h3>
+                    <!-- ================= -->
+                    <!-- TELA 1 - CARRINHO -->
+                    <!-- ================= -->
+                    <div id="pagina-carrinho">
+                        <div id="cart-items">
+                            <!-- itens -->
+                        </div>
+                   
+                        <button id="btn-continuar">Continuar →</button>
+                    </div>
 
-                <select id="forma-pagamento">
-                    <option value="">Selecione</option>
-                    <option value="dinheiro">Dinheiro na entrega</option>
-                    <option value="online">Pagar online (Pix, Cartão ou Débito)</option>
-                </select>
+                    <!-- ================= -->
+                    <!-- TELA 2 - DADOS -->
+                    <!-- ================= -->
+                    <div id="pagina-dados" style="display:none;">
 
-                <br>
-                <button id="finalizar-compra" onclick="finalizarPedido()">
-                    Finalizar Pedido
-                </button>
+                        <!-- Botão Voltar -->
+                        <button type="button" id="voltar-carrinho" style="
+                        background:#973cbf; color:#fff; border:none; padding:8px 15px; border-radius:6px;
+                        cursor:pointer; margin-bottom:15px;
+                    ">
+                            ← Voltar ao Carrinho
+                        </button>
+
+                        <form id="form-entrega">
+                            <input type="text" id="nome-cliente" placeholder="Seu nome">
+                            <input type="tel" id="telefone" placeholder="Telefone">
+                            <input type="text" id="cep" name="cep" placeholder="Digite seu CEP"
+                                onblur="buscarCEP(event)">
+                            <input type="text" id="rua" placeholder="Rua" readonly>
+                            <input type="text" id="bairro" placeholder="Bairro" readonly>
+                            <input type="text" id="numero" placeholder="Número">
+
+                            <select id="forma-pagamento">
+                                <option value="">Forma de pagamento</option>
+                                <option value="dinheiro">💵 Dinheiro (pagar na entrega)</option>
+                                <option value="online">💳 Pagar Online</option>
+                            </select>
+
+                            <button type="button" id="finalizar-compra">Finalizar Pedido</button>
+                        </form>
+
+                    </div>
+                </div>
             </div>
+        </nav>
     </header>
 
 
@@ -124,6 +145,7 @@
             </p>
 
             <h3>Pedido Recebido! 🚀</h3>
+
 
             <div id="status-pedido">
                 <p>
@@ -448,9 +470,6 @@
 
     </main>
     <footer class="footer">
-        <img src="img/selo-mercado-pago.png" alt="Pagamento Seguro">
-
-
         <!-- Conteúdo do footer -->
         <div class="footer-content">
             <span>© 2025 Bárbara Larissa</span>
@@ -476,20 +495,26 @@
             <button id="pix-ok">Já paguei</button>
         </div>
     </div>
+    <!--CARRINHO-->
 
-    <!-- Firebase -->
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+    <!-- Firebase (Mantenha no topo) -->
+
+    <!-- Firebase e Configurações (Sempre primeiro) -->
+    <!-- Firebase correto -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
 
     <script src="JS/firebase-config.js"></script>
 
-    <!-- Mercado Pago -->
-    <script src="https://sdk.mercadopago.com/js/v2"></script>
-
-    <script src="JS/pagamento.js"></script>
+    <!-- Script principal -->
     <script src="JS/script.js"></script>
 
+    <!-- Mercado Pago -->
+    <script src="https://sdk.mercadopago.com/js/v2"></script>
+    <script src="JS/pagamento.js"></script>
+
     <script src="JS/rolagem.js"></script>
+
 </body>
 
 </html>

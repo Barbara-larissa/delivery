@@ -1,94 +1,48 @@
-// ===============================
-// FUNÇÃO FINALIZAR PEDIDO
-// ===============================
+// ===============================================
+// MERCADO PAGO
+// ===============================================
 
-async function finalizarPedido() {
-
-let carrinho =
-JSON.parse(localStorage.getItem("carrinho")) || [];
-
-if (carrinho.length === 0) {
-alert("Seu carrinho está vazio!");
-return;
-}
-
-// pegar dados do formulário
-let nome =
-document.getElementById("nome-cliente").value;
-
-let telefone =
-document.getElementById("telefone").value;
-
-let cep =
-document.getElementById("cep").value;
-
-let formaPagamento =
-document.getElementById("forma-pagamento").value;
-
-if(!nome || !telefone || !cep){
-
-alert("Preencha os dados");
-
-return;
-
-}
-
-
-// calcular total
-let total = 0;
-
-carrinho.forEach(item => {
-
-total += item.preco * item.qtd;
-
+// 🔐 Coloque sua PUBLIC KEY aqui
+const mp = new MercadoPago("TEST-71b8378b-87e0-45a0-89b1-7ea61153d37e", {
+    locale: "pt-BR"
 });
 
+async function abrirMercadoPago(carrinho) {
 
-// dados pedido
-let pedido = {
+    try {
 
-nome:nome,
-telefone:telefone,
-cep:cep,
-itens:carrinho,
-total:total,
-data:new Date()
+        console.log("💳 Criando pagamento Mercado Pago...");
 
-};
+        const response = await fetch("./mercadopago.php", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                itens: carrinho
+            })
+        });
 
+        const dados = await response.json();
 
-// =========================
-// PAGAMENTO DINHEIRO
-// =========================
+        console.log("Resposta do PHP:", dados);
 
-if(formaPagamento == "dinheiro"){
+        if (dados.id) {
 
-await db.ref("pedidos").push(pedido);
+            mp.checkout({
+                preference: {
+                    id: dados.id
+                },
+                autoOpen: true
+            });
 
-alert("Pedido enviado!");
+        } else {
+            alert("Erro ao criar pagamento.");
+            console.error(dados);
+        }
 
-localStorage.removeItem("carrinho");
-
-location.reload();
-
-return;
-
-}
-
-
-// =========================
-// PAGAMENTO ONLINE
-// =========================
-
-if(formaPagamento == "online"){
-
-abrirMercadoPago(total,pedido);
-
-return;
-
-}
-
-
-alert("Escolha a forma de pagamento");
-
+    } catch (erro) {
+        console.error("Erro Mercado Pago:", erro);
+        alert("Erro ao processar pagamento.");
+    }
 }
